@@ -1,4 +1,4 @@
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Callable, List, Union
 
 import mcp.types as types
 from airflow_client.client.api.dag_stats_api import DagStatsApi
@@ -16,12 +16,13 @@ def get_all_functions() -> list[tuple[Callable, str, str, bool]]:
 
 
 async def get_dag_stats(
-    dag_ids: Optional[List[str]] = None,
+    dag_ids: str,
 ) -> List[Union[types.TextContent, types.ImageContent, types.EmbeddedResource]]:
-    # Build parameters dictionary
-    kwargs: Dict[str, Any] = {}
-    if dag_ids is not None:
-        kwargs["dag_ids"] = dag_ids
+    """Get DAG statistics.
 
-    response = dag_stats_api.get_dag_stats(**kwargs)
+    Args:
+        dag_ids: One or more DAG IDs separated by commas (e.g., "dag1,dag2,dag3").
+                 Requires Airflow 2.10.0 or later.
+    """
+    response = dag_stats_api.get_dag_stats(dag_ids=dag_ids)
     return [types.TextContent(type="text", text=str(response.to_dict()))]
